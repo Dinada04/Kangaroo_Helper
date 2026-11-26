@@ -353,6 +353,7 @@ const defaultRates = {
 };
 
 const DEFAULT_ORDER = ["9", "14", "6", "car", "wagonr", "budget", "semi", "expo", "luxe"];
+const LONG_TRIP_KM = 300;
 const PRICE_FIELDS = ["min", "included", "rate", "over200", "roundTripRate", "hourly"];
 const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const isConfigured = (r) => PRICE_FIELDS.every(f => typeof r[f] === "number" && isFinite(r[f]) && r[f] >= 0);
@@ -509,7 +510,7 @@ function updateAll() {
                 let activeKm = parseFloat(document.getElementById("km").value);
                 let callup = parseFloat(document.getElementById("callupCharge").value) || 0;
                 let hours = currentHours[key] || 0;
-                let appliedRate = isOut ? r.rate : ((activeKm > 200 && isRT) ? r.roundTripRate : (activeKm > 200 ? r.over200 : r.rate));
+                let appliedRate = isOut ? r.rate : ((activeKm > LONG_TRIP_KM && isRT) ? r.roundTripRate : (activeKm > LONG_TRIP_KM ? r.over200 : r.rate));
                 
                 let distanceFare = activeKm > r.included ? (activeKm - r.included) * appliedRate : 0;
                 let fare = r.min + distanceFare + (hours * (r.hourly || 0)) + callup;
@@ -551,12 +552,12 @@ function calculateFaresOnly() {
             return;
         }
 
-        let appliedRate = isOut ? r.rate : ((km > 200 && isRT) ? r.roundTripRate : (km > 200 ? r.over200 : r.rate));
+        let appliedRate = isOut ? r.rate : ((km > LONG_TRIP_KM && isRT) ? r.roundTripRate : (km > LONG_TRIP_KM ? r.over200 : r.rate));
         let distanceFare = km > r.included ? (km - r.included) * appliedRate : 0;
         let fare = r.min + distanceFare + ((currentHours[key] || 0) * (r.hourly || 0)) + callup;
         
         card.querySelector(".total-price").textContent = `LKR ${fare.toLocaleString(undefined, {minimumFractionDigits:2})}`;
-        card.querySelector(".rate-meta").textContent = `Min LKR ${r.min} | Rate LKR ${appliedRate}/KM ${isOut ? '[FIXED]' : (isRT && km > 200 ? '[RT]' : '')}`;
+        card.querySelector(".rate-meta").textContent = `Min LKR ${r.min} | Rate LKR ${appliedRate}/KM ${isOut ? '[FIXED]' : (isRT && km > LONG_TRIP_KM ? '[RT]' : '')}`;
     });
 }
 
@@ -582,7 +583,7 @@ function loadSettings() {
                 <div class="admin-input-group"><label>Min Fare</label><input type="number" id="${key}_min" value="${v('min')}"></div>
                 <div class="admin-input-group"><label>Included KM</label><input type="number" id="${key}_inc" value="${v('included')}"></div>
                 <div class="admin-input-group"><label>Base Rate</label><input type="number" id="${key}_rate" value="${v('rate')}"></div>
-                <div class="admin-input-group"><label>200KM+ Rate</label><input type="number" id="${key}_ovr" value="${v('over200')}"></div>
+                <div class="admin-input-group"><label>300KM+ Rate</label><input type="number" id="${key}_ovr" value="${v('over200')}"></div>
                 <div class="admin-input-group"><label>RT Rate</label><input type="number" id="${key}_rt" value="${v('roundTripRate')}"></div>
                 <div class="admin-input-group"><label>Hourly Rate</label><input type="number" id="${key}_hrly" value="${v('hourly')}"></div>
             </div>
